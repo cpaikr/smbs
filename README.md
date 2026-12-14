@@ -207,7 +207,8 @@ installation guidance only when the executable is needed.
 
 Copy the complete `skill/smbs` directory into a skill location supported by
 your agent, including `references/` and `agents/`. The installed skill can apply
-implicitly to smbs.biz base-rate requests or be invoked explicitly with `$smbs`.
+implicitly to smbs.biz base-rate requests or be invoked explicitly
+with `$smbs` in Codex or `/smbs` in Claude Code.
 
 ## Development
 
