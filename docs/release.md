@@ -37,8 +37,9 @@ also checks these on every target:
    update `Cargo.lock`, which CI and releases use with `--locked`. Commit all
    three files and merge to `main`.
 3. **CI on main.** Wait for the `CI` workflow's push run on that commit to
-   pass. It covers Linux, macOS, and Windows. Runs on `main` are never
-   cancelled. If one failed for an unrelated reason, re-run it.
+   pass. It covers Linux and Windows. Runs on `main` are never cancelled. If
+   one failed for an unrelated reason, re-run it. CI has no macOS job, so run
+   `cargo test --workspace --all-features --locked` on a Mac at that commit.
 4. **Tag.** Confirm the tag is unused, then tag the merged commit:
    `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`.
 5. **Publish.** Dispatch the workflow **on the tag**, so the workflow, the

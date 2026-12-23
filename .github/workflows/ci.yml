@@ -1,7 +1,8 @@
 name: CI
 
-# Pull requests run on Linux. Pushes to main and manual runs cover every
-# release platform, because request pacing relies on OS file locks.
+# Pull requests run on Linux. Pushes to main and manual runs add Windows,
+# because request pacing relies on OS file locks. There is no macOS job: run
+# the tests on the maintainer's Mac before a release (docs/release.md).
 on:
   pull_request:
   push:
@@ -23,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "macos-15", "windows-2025"]') }}
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["blacksmith-2vcpu-ubuntu-2404"]' || '["blacksmith-2vcpu-ubuntu-2404", "blacksmith-2vcpu-windows-2025"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -45,7 +46,7 @@ jobs:
 
   msrv:
     name: minimum Rust (1.89)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
