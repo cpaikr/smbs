@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trace two fictional rate series through SMBS, from the request boundary to a pair of gaps in a CSV. Try every combination of missing observations offline.">
+<meta name="smbs-architecture-lesson" content="e8d2842d4c238848a974ab3d9c6e9d954032204d">
+<title>SMBS | Why is there a blank in my exchange-rate table?</title>
+<style>
+:root{--ink:#142e36;--muted:#46616a;--paper:#fdfdf9;--edge:#cbdad9;--pale:#ebf5f2;--accent:#9c3c16;--night:#0d3443;--green:#10635b;--rule:#819f9c;--round:8px;font-family:system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;scroll-padding-top:1.5rem}
+*{box-sizing:border-box}
+html,body,h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+body{font-size:1.08rem;line-height:1.68;text-rendering:optimizeLegibility}
+body,code,kbd,samp,pre,input,button,output,svg,text,table,select,option,textarea{font-family:inherit}
+button,input,output,select{font-size:inherit;line-height:inherit;color:inherit;font-variant-numeric:inherit}
+button,select,input[type=range]{cursor:pointer}
+button,select{background:#fffefa;border:1px solid var(--rule);border-radius:5px;padding:.43rem .85rem;font-weight:620;min-height:44px}
+button:enabled:hover,select:hover{border-color:var(--accent);background:#fff2e2}
+button:disabled{color:#727a78;cursor:default;background:#f2f4f1;border-color:var(--edge)}
+a{color:var(--green);text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid #be4708;outline-offset:4px}
+summary{cursor:pointer;padding:.8rem 0;font-weight:650;line-height:1.4}
+summary:hover{color:var(--accent)}
+summary::marker{color:var(--accent)}
+strong,b{font-weight:690}
+code,kbd,samp{font-size:.95em;font-weight:620;letter-spacing:-.01em;overflow-wrap:anywhere}
+code{color:#194e4f}
+kbd{white-space:nowrap;border:1px solid var(--edge);border-bottom-width:2px;border-radius:.27em;line-height:1.5;background:#fff;padding:.04em .38em;font-size:.87em}
+svg{display:block;width:100%;max-width:100%;height:auto}
+svg text{font-weight:650;letter-spacing:.01em}
+[hidden],.js-only{display:none!important}
+.enhanced .js-only{display:flex!important}
+.skip{position:absolute;top:-6rem;left:1rem;background:white;padding:.75rem;z-index:50}
+.skip:focus{top:1rem}
+.wrap{width:min(1150px,91vw);margin-inline:auto}
+.mast,.brand,.scope,.reading-foot{display:flex;align-items:center;gap:.9rem}
+.mast{border-bottom:1px solid var(--ink);justify-content:space-between;min-height:4.7rem;gap:1rem}
+.brand{gap:.65rem;letter-spacing:-.055em;font-size:1.6rem;font-weight:735;line-height:1}
+.brand svg{width:2rem}
+.label,.eyebrow,.fig-number,.rail h2,.chapter-no,.stamp{font-size:.74rem;line-height:1.45;font-weight:740;letter-spacing:.105em;text-transform:uppercase}
+.mast .label{font-size:.71rem;color:var(--muted)}
+.intro{display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);gap:clamp(2rem,5vw,5.8rem);align-items:center;padding:clamp(2.15rem,5vw,4rem) 0 2.65rem}
+.eyebrow,.chapter-no,.fig-number{color:var(--accent)}
+h1,h2,h3{line-height:1.12;font-weight:700;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,4.5vw,3.7rem);letter-spacing:-.052em;line-height:1.05;margin:.8rem 0 1.25rem}
+.lede{font-size:clamp(1.12rem,1.5vw,1.28rem);line-height:1.54;max-width:45ch;color:#384449}
+.snapshot{font-size:.88rem;line-height:1.65;display:grid;gap:.45rem;margin-top:1.5rem;color:var(--muted)}
+.snapshot a{font-size:.91rem;font-weight:590;overflow-wrap:anywhere}
+.scope{gap:.9rem;flex-wrap:wrap}
+.scope time{color:var(--ink);font-weight:680}
+.cover{background:var(--night);color:white;border-radius:var(--round);overflow:hidden}
+.cover svg{aspect-ratio:460/314}
+.cover figcaption{padding:.9rem 1.4rem 1.1rem;color:#ecf0ee;border-top:1px solid #47717a;font-size:.93rem}
+.layout{display:grid;grid-template-columns:minmax(165px,1fr) minmax(0,810px);gap:clamp(2.25rem,6vw,5rem);max-width:1080px;margin:0 auto;border-top:1px solid var(--ink)}
+.rail{padding-top:2.85rem;align-self:start;position:sticky;top:0;max-height:100vh;overflow:auto;padding-bottom:1rem}
+.rail h2{margin:0 0 .86rem;color:var(--muted)}
+.rail ol{padding:0;list-style:none;counter-reset:chapter}
+.rail li{counter-increment:chapter}
+.rail a{color:var(--muted);text-decoration:none;display:grid;grid-template-columns:1.95rem auto;align-items:baseline;line-height:1.4;font-size:.94rem;font-weight:560;padding:.62rem .3rem .62rem .22rem;border-bottom:1px solid var(--edge)}
+.rail a::before{content:counter(chapter,decimal-leading-zero);font-size:.75rem;color:#5c6c68}
+.rail a[aria-current],.rail a[aria-current]::before,.rail a:hover{color:var(--accent)}
+.rail a[aria-current]{font-weight:740;border-color:var(--accent)}
+.rail a:focus-visible{outline-offset:-2px}
+.rail .return{display:inline-block;border:none;padding-top:1.35rem;font-size:.84rem;text-decoration:underline}
+.rail .return::before{content:""}
+article,section,.intro>*,.duo>*,.map>*,.matrix>*{min-width:0}
+section{padding:3.5rem 0 4rem;scroll-margin-top:1rem}
+section:first-child{padding-top:2.75rem}
+section+section{border-top:1px solid var(--rule)}
+article p,article ul:not(.refs),article ol:not(.refs),article h2,article h3{max-width:69ch}
+article p,article li{overflow-wrap:anywhere;text-wrap:pretty}
+article p+p,article li+li,article details+p,article details+h3{margin-top:1rem}
+article h2{font-size:clamp(1.98rem,3.1vw,2.63rem);letter-spacing:-.044em;margin:.5rem 0 1.25rem}
+article h3{font-size:1.38rem;line-height:1.25;letter-spacing:-.022em;margin:2.25rem 0 .7rem}
+article ul,article ol{padding:0 0 0 1.3rem;margin:.9rem 0}
+article li::marker{color:var(--accent);font-weight:700}
+article .lead{font-size:1.17rem;line-height:1.62}
+article figure{margin:1.65rem 0 1.8rem}
+article figure h3{margin:.45rem 0 .9rem;font-size:1.24rem}
+figcaption,.fine{font-size:.91rem;line-height:1.56;color:var(--muted);text-wrap:pretty}
+article figcaption{margin-top:.75rem;max-width:86ch}
+.paper,.slate,.under,.sheet{padding:clamp(1rem,3vw,1.6rem);border-radius:var(--round);overflow-wrap:anywhere}
+.paper{background:#f0f5f3;border:1px solid #cbdad9}
+.sheet{border:1px solid #c7cfcb;background:#fff}
+.slate{background:var(--night);color:#f9faf7}
+.slate .fig-number{color:#f6c07a}
+.slate code{color:#bce8df}
+figcaption strong{font-weight:660;color:var(--ink)}
+.under{background:#f7eee2;border:1px solid #eed7c4;border-left:4px solid #bf561a}
+.note,.question{font-size:1rem;line-height:1.56;margin:1.5rem 0}
+.question{background:#fff6e7;border-top:2px solid var(--accent);padding:.95rem 1.25rem .3rem}
+.question summary{font-weight:610;color:var(--accent);padding:.7rem 0}
+.question p:last-child{padding-bottom:.85rem}
+.sources{font-size:.91rem;line-height:1.6;color:var(--muted);margin-top:1.7rem;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:0 .3rem}
+.sources summary{color:var(--green)}
+.sources .refs{margin:.2rem 0 1rem;list-style:none;padding:0 0 0 1rem}
+.refs li+li{margin-top:.58rem}
+.refs a{font-weight:640}
+pre{font-family:inherit;font-size:.97rem;line-height:1.6;font-weight:520;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.slate .fine{color:#dcebea}
+.cmd{margin:1.35rem 0 1.2rem;padding:1rem 1.25rem;background:var(--night);color:#fff;border-radius:6px}
+.cmd b{color:#ffce8b}
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(7.6rem,.5fr) minmax(0,1fr);gap:.68rem .8rem;align-items:stretch;margin:1.2rem 0 .65rem}
+.node{border:1px solid var(--edge);padding:.95rem 1rem;background:var(--paper);border-radius:5px;color:var(--ink);font-size:.96rem;line-height:1.46}
+.node h3{font-size:1.12rem;margin:.2rem 0 .42rem}
+.node p+p{border-top:1px solid var(--edge);padding-top:.55rem;margin-top:.65rem}
+.node.outside{background:transparent;color:white;border-color:#80a7ae}
+.node.outside code{color:#c0ece8}
+.node .label{color:var(--green);letter-spacing:.06em}
+.node.outside .label{color:#f6c07a}
+.node code{color:#194e4f}
+.transfer{display:flex;flex-direction:column;gap:.6rem;align-items:center;align-self:center;text-align:center;font-size:.86rem;font-weight:620;line-height:1.35;color:#ffce8b}
+.transfer span{width:100%}
+.transfer span::after,.transfer span+span::before{display:block;content:"⟶";font-weight:500;font-size:1.65rem;line-height:1.05}
+.transfer span+span::after{display:none}
+.transfer span+span::before{content:"⟵"}
+.leftport,.rightport{font-size:.91rem;align-self:end;line-height:1.43;text-align:center;color:#dcebea}
+.leftport{grid-column:1}.rightport{grid-column:3}
+.leftport b,.rightport b{color:#ffce8b;font-size:1.1em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem}
+.duo>div+div{border-left:1px solid var(--edge);padding-left:1.4rem}
+.duo p,.node p{font-size:.96rem;line-height:1.55}
+.sum{font-size:clamp(1.35rem,3vw,2rem);font-weight:660;line-height:1.35;letter-spacing:-.035em;margin:.5rem 0}
+.sum em{color:var(--accent);font-style:normal}
+.readout{padding:.85rem 1rem;border-left:3px solid var(--green);background:#fff;margin:.9rem 0 0;line-height:1.5;font-size:.98rem}
+.controls{display:flex;align-items:center;gap:.55rem 1rem;flex-wrap:wrap;font-size:.94rem;font-weight:600;margin:1rem 0 1.25rem}
+.controls label{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.controls label select{padding-inline:.55rem}
+.controls input[type=range]{accent-color:var(--green);min-width:5rem;flex:1}
+input[type=checkbox]{width:1.12rem;height:1.12rem;accent-color:var(--green);cursor:pointer;margin:0}
+.sequence{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:1rem 0 .8rem}
+.sequence span{display:grid;place-items:center;font-size:.88rem;font-weight:610;color:var(--muted);background:#e0e8e6;line-height:1.2;min-height:3.2rem;border-radius:2px;border:1px solid transparent}
+.sequence span.inrange{background:var(--green);color:white;border-bottom:5px solid #094e47}
+.sequence span.boundary{outline:2px solid var(--accent);outline-offset:-2px;background:#fff1d3;color:#7b330b;border-bottom-style:dashed}
+.sequence span.inrange.boundary{border-bottom:5px solid var(--green)}
+.legend{display:flex;gap:.55rem 1.35rem;flex-wrap:wrap;margin-bottom:.6rem;color:var(--muted);font-size:.87rem;line-height:1.5}
+.legend i{display:inline-block;vertical-align:middle;width:.87em;height:.87em;margin-right:.38em;background:var(--green)}
+.legend i.frame{border:2px solid var(--accent);background:#fff1d3}
+.request{font-weight:650;color:#1d575a}
+.route{margin-top:.28rem;font-weight:640}
+.route strong{color:var(--accent)}
+.ticks,.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0}
+.ticks{font-size:.82rem;line-height:1.2;color:var(--muted);font-weight:610;margin-top:1rem;border-bottom:1px solid var(--rule);padding-bottom:.4rem}
+.ticks span{grid-column:span 2}
+.ticks span:last-child{display:flex;justify-content:space-between}
+.track{min-height:2.9rem;background:linear-gradient(90deg,#b9ccc9 1px,transparent 1px) left top/12.5% 100%;align-items:center;border-right:1px solid #b9ccc9;padding:.25rem 0}
+.track div{height:100%;display:grid;place-items:center;line-height:1;font-weight:690;font-size:.9rem}
+.track .wait{background:#bfdfd7;color:#163d37}
+.track .send{color:white;background:var(--green)}
+.track .queue{border:1px dashed var(--muted);background:#fff}
+.track .hold{background:#ffdfb6;color:#693215}
+.track .last{color:white;background:#9c3c16}
+.track-label{font-size:.9rem;font-weight:650;margin-top:.55rem}
+.track-label small{font-size:.88rem;font-weight:450}
+.clock-grid{border:1px solid var(--edge);background:#fff;padding:.5rem .95rem 1rem;border-radius:4px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) min-content minmax(0,1fr);align-items:center;gap:1rem}
+.flow .arr{font-size:1.85rem;color:var(--accent)}
+.flow .arr::after{content:"⟶"}
+.xml{background:#fff;border:1px solid var(--edge);padding:1rem;border-radius:4px;line-height:1.8;font-size:.97rem}
+.xml em{font-weight:720;color:#8f3711;background:#fff2d8;font-style:normal}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;font-size:.98rem;padding:.65rem 0;border-bottom:1px solid var(--edge);line-height:1.4}
+.row b{color:var(--green);text-align:right}
+.report{margin:.95rem 0 .12rem;font-size:.98rem;font-weight:600}
+table{border-collapse:collapse;font-size:1rem;line-height:1.45;text-align:left;width:100%;table-layout:fixed}
+th,td{padding:.62rem .5rem;border-bottom:1px solid var(--edge);vertical-align:top;overflow-wrap:anywhere}
+th{font-weight:650}
+thead th{border-bottom:1px solid var(--rule);color:#2a4e54}
+table.rates{font-size:1.04rem;line-height:1.5}
+.rates td,.rates th:not(:first-child){text-align:right}
+.rates td{font-weight:630}
+.rates td:empty{background:repeating-linear-gradient(135deg,transparent,transparent 6px,#e8efec 6px,#e8efec 8px)}
+.rates th[scope=row]{font-weight:500}
+.mini{font-size:.94rem}
+.matrix{width:100%;margin:1rem 0;gap:.45rem;display:grid;grid-template-columns:5rem repeat(3,minmax(0,1fr));align-items:center}
+.matrix b,.matrix span{font-size:.92rem;font-weight:670}
+.matrix span{justify-self:center}
+.matrix label{display:flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--edge);min-height:48px;border-radius:4px;background:#fff;cursor:pointer;font-weight:565;font-size:.99rem}
+.matrix label:has(:checked){background:var(--pale);border-color:var(--green)}
+.matrix label:focus-within{outline:3px solid #be4708;outline-offset:2px}
+.matrix input:focus-visible{outline:0}
+.lab{flex-direction:column;border-bottom:1px solid var(--edge);padding-bottom:1rem}
+.lab .controls{margin:0;gap:.5rem}
+.lab button{font-size:.9rem}
+.lab .fine{margin-top:.5rem}
+.matrix b small{display:block;font-size:.85rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1.1fr 1fr;gap:1.4rem;align-items:start;margin:1.1rem 0}
+.tiles>div{min-width:0}
+.tiles pre{background:var(--night);border-radius:4px;color:white;padding:.9rem .95rem;line-height:1.85}
+.tiles .label{display:block;margin-bottom:.5rem;color:var(--muted)}
+.tally{display:flex;gap:1rem;justify-content:space-between;align-items:baseline;line-height:1.5;font-size:.95rem;border-top:1px solid var(--edge);padding-top:1rem}
+.tally strong{font-size:1.1rem}
+.warnings{margin-top:.7rem;color:#7e310e;font-size:.95rem;line-height:1.48}
+details pre{margin:.5rem 0 1rem}
+.split-flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1.1rem}
+.split-flow div{border-top:2px solid var(--green);padding-top:.7rem;font-size:.95rem;line-height:1.5}
+.split-flow div b{display:block;margin-bottom:.4rem;font-size:1.05rem}
+.reading-foot{padding:1.65rem 0 2.1rem;justify-content:space-between;gap:1rem;border-top:1px solid var(--ink);font-size:.93rem;color:var(--muted)}
+.reading-foot a{white-space:nowrap}
+@media(max-width:1020px){.layout{display:block;max-width:800px}.rail{position:static;padding:1.5rem 0;border-bottom:1px solid var(--rule);max-height:none}.rail ol{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem 1rem}.rail .return{display:none}.rail a{border:0}.rail h2{margin-bottom:.3rem}.intro{gap:1.65rem}.intro h1{font-size:clamp(2.3rem,4.9vw,3rem)}.snapshot a{font-size:.82rem}}
+@media(max-width:780px){.wrap{width:min(90vw,665px)}.intro{grid-template-columns:1fr;padding:2rem 0;gap:1.4rem}.intro h1{font-size:clamp(2.2rem,7.8vw,3.25rem)}.cover{width:min(100%,510px);justify-self:center}.rail ol{grid-template-columns:1fr 1fr}.mast{min-height:4rem}.snapshot{margin-top:1rem}.rail a{padding:.45rem 0}.layout section{padding:2.5rem 0 2.8rem}.tiles{grid-template-columns:1fr}.tiles pre{max-width:100%}.sequence{display:flex;flex-wrap:wrap}.sequence span{min-width:2.48rem;flex:1 1 11%;min-height:2.6rem}.map{grid-template-columns:minmax(0,1fr) minmax(5rem,.43fr) minmax(0,1fr)}}
+@media(max-width:655px){body{font-size:1.02rem}.mast .label{font-size:.64rem;letter-spacing:.09em;text-align:right}.brand{font-size:1.42rem}.brand svg{width:1.75rem}.intro{gap:1.25rem}.intro h1{letter-spacing:-.046em}.lede{font-size:1.1rem}.snapshot{font-size:.83rem}.paper,.slate,.sheet,.under{padding:1rem}.cover figcaption{font-size:.86rem;padding:.8rem 1rem 1rem}.rail a{font-size:.9rem;grid-template-columns:1.65rem auto}.rail ol{gap:.28rem .65rem}article h2{font-size:1.95rem}article .lead{font-size:1.11rem}.sources .refs{padding-left:.3rem}.reading-foot{align-items:start}.question{padding:1rem .95rem .3rem}.duo,.flow,.split-flow{grid-template-columns:1fr}.duo>div+div{border-left:0;border-top:1px solid var(--edge);padding:1rem 0 0}.map{display:flex;flex-direction:column;gap:.7rem}.transfer{flex-direction:row;gap:3rem}.transfer span::after{content:"↓"}.transfer span+span::before{content:"↑"}.leftport,.rightport{text-align:left;align-self:start}.map .leftport{order:1}.map .map-cli{order:2}.map .transfer{order:3}.map .map-sdk{order:4}.map .rightport{order:5}.map .map-updates{order:7}.map .map-rate{order:6}.flow .arr{text-align:center;line-height:1}.flow .arr::after{content:"↓"}.controls{gap:.7rem}.clock-grid{padding:.3rem .55rem .7rem}.track div{font-size:.78rem}.ticks{font-size:.75rem}.matrix{gap:.3rem;grid-template-columns:3.5rem repeat(3,minmax(0,1fr))}.matrix label{flex-direction:column;gap:.25rem;font-size:.86rem;padding:.65rem .12rem}.matrix b,.matrix span,.matrix b small{font-size:.82rem}.rates td,.rates th{padding:.54rem .2rem}.tally{flex-wrap:wrap;gap:.4rem}table.rates{font-size:.96rem}.matrix input{width:1.35rem;height:1.35rem}.linear thead{display:none}.linear,.linear tbody,.linear tr,.linear td,.linear th{display:block}.linear tr{padding:.72rem 0;border-top:1px solid var(--edge)}.linear td,.linear th{border:none;padding:.12rem}.linear td[data-label]::before{content:attr(data-label) " ";font-weight:650;color:var(--green)}}
+@media(max-width:400px){.intro h1{font-size:2.08rem}.rail ol{column-gap:.55rem}.rail a{font-size:.82rem}.rail h2{font-size:.7rem}.scope{gap:.45rem}.paper,.slate,.sheet,.under{padding:.8rem}.brand{font-size:1.32rem}.mast .label{font-size:.62rem}.matrix{grid-template-columns:2.3rem repeat(3,minmax(0,1fr))}.matrix b,.matrix b small{font-size:.76rem}.matrix label{font-size:.8rem}pre{font-size:.88rem}.controls button{padding-inline:.5rem}.ticks{font-size:.69rem}.track div{font-size:.71rem}.clock-grid{padding-inline:.27rem}.track-label{font-size:.86rem}.label,.eyebrow,.fig-number,.chapter-no{font-size:.7rem}}
+@media print{body{font-size:10.5pt;background:white}.wrap{width:100%}.intro{grid-template-columns:1.25fr 1fr}.intro h1{font-size:26pt}.rail,.skip,.js-only,.enhanced .js-only,.return,.reading-foot a{display:none!important}.layout{display:block}.layout section{padding:1.4rem 0}.paper,.slate,.sheet,.cover,.question,.clock-grid,.sequence,.tiles{print-color-adjust:exact;-webkit-print-color-adjust:exact}h1,h2,h3,.chapter-no,summary{break-after:avoid}figure,table,.question{break-inside:avoid}a{color:inherit}.sources{font-size:9pt}.sources li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#map">Skip to the lesson</a>
+<div class="wrap">
+<header>
+  <div class="mast">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path stroke="#0d3443" stroke-width="4" d="M3 6h26M3 16h12M3 26h26"/><path stroke="#aa4012" stroke-width="4" d="M20 16h9"/></svg>SMBS</div>
+    <span class="label">Architecture guide &nbsp; / &nbsp; Rust</span>
+  </div>
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Two currencies, three months</div>
+      <h1>Why is one rate missing from my table?</h1>
+      <p class="lede">February has a yen rate and no dollar rate. Did the request fail? Follow two charts from Seoul Money Brokerage into one spreadsheet and see what a blank can tell you.</p>
+      <div class="snapshot">
+        <div class="scope"><time datetime="2026-12-23">23 December 2026</time><span>Rate collection, export and CLI updates</span></div>
+        <a href="https://github.com/cpaikr/smbs/commit/e8d2842d4c238848a974ab3d9c6e9d954032204d" aria-label="Open the pinned SMBS commit e8d2842d4c238848a974ab3d9c6e9d954032204d">e8d2842d4c238848a974ab3d9c6e9d954032204d</a>
+        <span>This snapshot covers the Rust SDK and CLI at that commit. Later changes are outside the lesson.</span>
+      </div>
+    </div>
+    <figure class="cover">
+      <svg viewBox="0 0 460 314" role="img" aria-labelledby="cover-title cover-detail">
+        <title id="cover-title">Four observations become three rows</title>
+        <desc id="cover-detail">USD contains January and March. JPY contains February and March. The February dollar cell is blank. The March yen quote is 920.5 won per 100 yen.</desc>
+        <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#427283"/></pattern></defs>
+        <rect width="460" height="314" fill="url(#dots)"/>
+        <g font-size="16.5" text-anchor="middle">
+          <rect x="32" y="24" width="183" height="42" rx="5" fill="#b6e6d8"/>
+          <rect x="245" y="24" width="183" height="42" rx="5" fill="#ffda9b"/>
+          <text x="123.5" y="51" fill="#163b38">USD · Jan + Mar</text><text x="336.5" y="51" fill="#5a350d">JPY · Feb + Mar</text>
+        </g>
+        <path d="M123 66V82Q123 90 131 90H203Q211 90 211 98V112" stroke="#b6e6d8" stroke-width="2" fill="none"/>
+        <path d="M337 66V112" stroke="#ffda9b" stroke-width="2" fill="none"/>
+        <path d="M205 106L211 114L217 106" stroke="#b6e6d8" stroke-width="2" fill="none"/>
+        <path d="M331 106L337 114L343 106" stroke="#ffda9b" stroke-width="2" fill="none"/>
+        <rect x="32" y="120" width="396" height="169" rx="5" fill="#fffffb"/>
+        <path d="M32 159H428" stroke="#6f908e"/>
+        <path d="M32 202H428M32 245H428M149 120V289M272 120V289" stroke="#c3d6d2"/>
+        <rect x="155" y="208" width="111" height="31" rx="3" stroke="#ae430e" fill="#fff3da" stroke-width="2.1" stroke-dasharray="5 4"/>
+        <g font-size="17" fill="#183b42">
+          <text x="48" y="146">month</text><text x="191" y="146">USD</text><text x="309" y="146">JPY (100)</text>
+          <text x="48" y="187">2025-01</text><text x="48" y="230">2025-02</text><text x="48" y="273">2025-03</text>
+          <g text-anchor="end"><text x="249" y="187">1300.5</text><text x="249" y="273">1310.25</text><text x="407" y="230">910.25</text><text x="407" y="273">920.5</text></g>
+        </g>
+      </svg>
+      <figcaption>All rates here are invented. The dashed outline marks a cell where the export writes no number.</figcaption>
+    </figure>
+  </div>
+</header>
+<main class="layout">
+<nav class="rail" aria-label="Chapters">
+  <h2>In this guide</h2>
+  <ol>
+    <li><a href="#map">Who owns the rates?</a></li>
+    <li><a href="#request">The extra month</a></li>
+    <li><a href="#pacing">Two callers, one lock</a></li>
+    <li><a href="#parse">Reading the chart</a></li>
+    <li><a href="#join">The missing cell</a></li>
+    <li><a href="#commit">What reaches disk?</a></li>
+  </ol>
+  <a class="return" href="#top">Back to the opening</a>
+</nav>
+<article>
+<section id="map">
+  <div class="chapter-no">01 &nbsp; / &nbsp; The working parts</div>
+  <h2>Who owns the rates?</h2>
+  <p class="lead">SMBS retrieves published Korean won (KRW) exchange rates. The publisher supplies one chart per currency. A Rust library reads each chart. A command-line program chooses how to present the results.</p>
+  <pre class="cmd" aria-label="Example command"><b>smbs month-end</b> --currency usd,JPY,USD --from 2025-01 --to 2025-03 --output rates.csv</pre>
+  <p>Imagine a new directory with no <code>rates.csv</code>. This command asks for the base rate on the last business day of each month. The repeated dollar code is deliberate. We will see exactly two rate requests and a single JSON response on standard output.</p>
+  <figure aria-labelledby="fig1">
+    <div class="slate">
+      <div class="fig-number" id="fig1">01 &nbsp; / &nbsp; Inside one smbs process</div>
+      <div class="map">
+        <div class="leftport">Arguments in <b aria-hidden="true">↓</b> &nbsp; JSON out <b aria-hidden="true">↑</b></div>
+        <div class="rightport">Rust applications can call the SDK directly.</div>
+        <div class="node map-cli">
+          <div class="label">Crate · smbs-cli</div>
+          <h3>Command and files</h3>
+          <p><code>main</code> and <code>run_fetch</code> select currencies, collect series and report status.</p>
+          <p><code>Table</code> and <code>OutputTarget</code> create the optional CSV or workbook on disk.</p>
+        </div>
+        <div class="transfer"><span>One typed request</span><span>A series<br>or error</span></div>
+        <div class="node map-sdk">
+          <div class="label">Crate · smbs</div>
+          <h3>Rates library</h3>
+          <p><code>Client</code> holds the blocking HTTP transport and pacing settings. The parser checks every row.</p>
+          <p>The shared lock file records an interval in milliseconds.</p>
+        </div>
+        <div class="node outside map-updates">
+          <div class="label">CLI ↔ GitHub</div>
+          <h3>Release information</h3>
+          <p>Optional HTTPS checks fetch a manifest. A separate command can download an upgrade.</p>
+        </div>
+        <div class="node outside map-rate" style="grid-column:3">
+          <div class="label">SDK ↔ smbs.biz</div>
+          <h3>Rate charts</h3>
+          <p>An HTTP GET carries a currency and range. The reply contains XML encoded in EUC-KR.</p>
+        </div>
+      </div>
+    </div>
+    <figcaption>GitHub and smbs.biz are the two remote services. For a rate command, the library and CLI pass Rust values in memory. Neither runs a database of past quotes.</figcaption>
+  </figure>
+  <p>The CLI uses <code>clap</code> to parse options. Its monthly and daily branches supply different request constructors and fetch functions to the same <code>run_fetch</code> loop. Each call blocks until a series or error comes back. A successful JSON-only run skips building the wide table entirely.</p>
+  <details class="sources">
+    <summary>Source notes · Process boundaries and commands</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/Cargo.toml#L1-L30">Workspace manifest</a> lists both members. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/Cargo.toml#L10-L22">Library dependencies</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/Cargo.toml#L10-L34">binary dependencies</a> separate the parser from the spreadsheet writer. The test feature allows loopback fixtures.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/lib.rs#L8-L29">SDK exports</a> define what another Rust program can use. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L325-L397">Command dispatch</a> selects an operation. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L399-L465">The two rate branches</a> supply functions to <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L471-L534">the shared fetch loop</a>.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/README.md#L127-L162">Usage examples</a> show the same command and output options. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/ARCHITECTURE.md#L9-L27">The crate map</a> explains filesystem ownership.</li>
+    </ul>
+  </details>
+</section>
+<section id="request">
+  <div class="chapter-no">02 &nbsp; / &nbsp; Building a request</div>
+  <h2>Why does a March query mention April?</h2>
+  <p class="lead">The caller asks for an inclusive range. The two monthly endpoints disagree about the last month. SMBS resolves that difference when it builds the URL.</p>
+  <p>First, <code>Currency::parse</code> trims each code and looks for a case-insensitive match in the compiled <code>CURRENCIES</code> list. The CLI keeps each match once in first-seen order. The SDK resolves the code again inside <code>SeriesRequest::new</code> so even a caller that constructs its own <code>Currency</code> gets the catalog’s name and unit.</p>
+  <figure aria-labelledby="fig2">
+    <div class="sheet">
+      <div class="fig-number" id="fig2">02 &nbsp; / &nbsp; usd,JPY,USD becomes two columns</div>
+      <div class="duo" style="margin-top:1.2rem">
+        <div>
+          <div class="label">Column 0 · USD · <span lang="ko">미국 달러</span></div>
+          <div class="sum">1310.25 KRW / <em>1</em> USD</div>
+          <p>March’s dollar quote applies to a single dollar. The exporter writes <code>USD</code>.</p>
+        </div>
+        <div>
+          <div class="label">Column 1 · JPY · <span lang="ko">일본 엔</span></div>
+          <div class="sum">920.5 KRW / <em>100</em> JPY</div>
+          <p>March’s yen quote covers a hundred yen. The exporter writes <code>JPY (100)</code>.</p>
+        </div>
+      </div>
+    </div>
+    <figcaption>To interpret the yen quote, 200 ÷ 100 × 920.5 gives 1,841 won. SMBS keeps the reported rate and unit together and leaves any conversion to the reader. IDR and VND also use 100.</figcaption>
+  </figure>
+  <p>The project’s November 2026 source observations explain the list. An unknown code could produce a successful empty chart. Rejecting it locally makes a typing error visible. The cost is that a newly supported currency must enter the catalog before the client can fetch it.</p>
+  <p>Both requests carry <code>YearMonth</code> values for January and March. <code>Basis::MonthEnd</code> selects the chart for a month’s last business day. <code>Basis::MonthlyAverage</code> selects the publisher’s own monthly average. The SDK fetches that average directly.</p>
+  <figure aria-labelledby="fig3">
+    <div class="paper">
+      <div class="fig-number" id="fig3">03 &nbsp; / &nbsp; A moving endpoint</div>
+      <div class="controls js-only">
+        <label>Basis <select id="basis"><option value="last">Month-end</option><option value="average">Monthly average</option></select></label>
+        <label>Last month <select id="through"><option value="1">January 2025</option><option value="3" selected>March 2025</option><option value="12">December 2025</option></select></label>
+      </div>
+      <div class="sequence" id="months" aria-hidden="true">
+        <span class="inrange">Jan</span><span class="inrange">Feb</span><span class="inrange">Mar</span><span class="boundary">Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan ’26</span>
+      </div>
+      <div class="legend"><span><i></i>Solid lower edge · requested months</span><span><i class="frame"></i>Outline · end sent to the publisher</span></div>
+      <div class="readout" aria-live="polite" aria-atomic="true">
+        <div class="request" id="typed">Month-end · 2025-01 through 2025-03</div>
+        <div class="route"><span id="endpoint">/ExRate/MonLastStdExRate_xml.jsp</span>?arr_value=JPY_2025-01_<strong id="wire">2025-04</strong></div>
+        <p id="reason" style="margin-top:.45rem">This endpoint excludes April. March remains the last acceptable row.</p>
+      </div>
+    </div>
+    <figcaption>Compare the average endpoint. It includes its end, so the same March request sends <code>JPY_2025-01_2025-03</code>. December month-end rolls into January of the next year.</figcaption>
+  </figure>
+  <p><code>arr_value()</code> computes a temporary end. The original <code>to</code> stays on the request, becomes the upper bound during parsing and appears in JSON. At the extreme limit of December 9999, <code>next()</code> has no representable successor. The function sends December itself, so the usual compensation cannot apply.</p>
+  <details class="sources">
+    <summary>Source notes · Validation, units and bounds</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L154-L177">Currency flags</a> accept commas or repeats. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L537-L547">Deduplication</a> keeps order. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/currency.rs#L21-L30">The dated catalog</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/currency.rs#L86-L104">lookup</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/currency.rs#L110-L138">unit tests</a> establish the names and quote multipliers.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L5-L31">Basis and captions</a> select a source. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L42-L80">The validated request</a> rejects reversed ranges and starts before 1990. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L399-L448">Missing end dates</a> use the current month or date in Korea.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L98-L112">The end adjustment</a> calls <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/month.rs#L54-L64">YearMonth::next</a>. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L256-L283">The rollover test</a> checks December 2025 and the year 9999. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/cli.rs#L104-L174">The two-currency fixture</a> compares both public URLs and returned bounds.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/docs/source-contract.md#L24-L40">Recorded endpoint behavior</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/docs/source-contract.md#L60-L70">empty responses</a> date from 25 November 2026. They describe what the project observed then.</li>
+    </ul>
+  </details>
+</section>
+<section id="pacing">
+  <div class="chapter-no">03 &nbsp; / &nbsp; Sharing the network</div>
+  <h2>What if two scripts run at once?</h2>
+  <p class="lead">The command itself visits USD and then JPY. A second program can start in between. Both programs can coordinate without knowing the other’s name or process ID.</p>
+  <p>With pacing enabled, each client tries to lock <code>request-pacing-v1.lock</code> in the same state directory. The lock protects one request at a time. The eight bytes in the file hold the previous interval in milliseconds. On an empty file, the first caller uses its own interval.</p>
+  <figure aria-labelledby="fig4">
+    <div class="paper">
+      <div class="fig-number" id="fig4">04 &nbsp; / &nbsp; One possible schedule, in seconds</div>
+      <h3>Caller B arrives at 0.5 seconds</h3>
+      <div class="clock-grid" aria-hidden="true">
+        <div class="ticks"><span>0</span><span>1.0</span><span>2.0</span><span>3.0 <b>4.0</b></span></div>
+        <div class="track-label">A · USD <small> &nbsp; 1,000 ms interval</small></div>
+        <div class="track">
+          <div class="wait" style="grid-column:1/3">Wait</div>
+          <div class="send" style="grid-column:3/4">GET</div>
+        </div>
+        <div class="track-label">B · separate script <small> &nbsp; 250 ms interval</small></div>
+        <div class="track">
+          <div class="queue" style="grid-column:2/4">Queued</div>
+          <div class="hold" style="grid-column:4/6">Wait</div>
+          <div class="last" style="grid-column:6/7">GET</div>
+        </div>
+      </div>
+      <div class="readout"><b>Earliest B send in this schedule</b><br>1.5 s release + max(1 s, 0.25 s) = <b>2.5 s</b></div>
+    </div>
+    <figcaption>A waits one second, then spends half a second on its GET. B arrives during A’s wait and acquires the lock at 1.5 seconds in this example. Each GET includes reading and decoding the reply. Real scheduling can add delay.</figcaption>
+  </figure>
+  <p>Why store the interval? If B used only its own setting, it could send 250 ms after A finished. Instead B records the larger delay before sleeping, then writes its own interval before the GET. A crash during the wait leaves the longer delay in place for the next process. The operating system releases the lock when its holder exits.</p>
+  <p>The file contains no timestamp. Even after a long idle period the next holder sleeps again. Processes using different directories do not coordinate. Waiters get no guaranteed order and a contended lock has a 120-second wait limit. The one-second default is a project choice. The publisher’s rate limit is unknown.</p>
+  <details class="sources">
+    <summary>Source notes · Lock timing and failure recovery</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L28-L38">Timing constants</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L74-L104">configuration precedence</a> put the explicit flag ahead of the environment and default. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L106-L139">The state path</a> determines who shares a lock. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/docs/source-contract.md#L78-L82">The source contract</a> records what remains unknown.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L150-L201">PacingConfig::acquire</a> polls every 25 ms and returns a permit holding the open file. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L203-L228">Record I/O</a> reads and writes a little-endian integer. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/client.rs#L96-L107">Client::get</a> drops the permit before chart parsing.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/pacing.rs#L390-L445">Timing tests</a> measure the wait after release, enforce the longer stored interval and catch a damaged record. The timeline assumes an empty initial record, a common directory and B winning the next lock.</li>
+    </ul>
+  </details>
+</section>
+<section id="parse">
+  <div class="chapter-no">04 &nbsp; / &nbsp; Accepting a response</div>
+  <h2>How does XML become a rate?</h2>
+  <p class="lead">A status of 200 alone tells us little about a chart. The SDK checks the bytes, the identity of the chart and the meaning of each row before returning a series.</p>
+  <p>The blocking <code>ureq</code> client targets <code>http://www.smbs.biz</code>. It follows no redirects, allows five seconds to connect and sets a 30-second total timeout. The transport requires 200, reads at most 1 MiB for monthly charts or 4 MiB for daily charts, checks for <code>text/xml</code> or <code>application/xml</code> and uses <code>encoding_rs</code> to decode EUC-KR. An invalid byte sequence fails the request.</p>
+  <figure aria-labelledby="fig5">
+    <div class="paper">
+      <div class="fig-number" id="fig5">05 &nbsp; / &nbsp; Inside the second reply</div>
+      <h3>One yen chart, two observations</h3>
+      <div class="flow">
+        <pre class="xml">&lt;chart caption='<span lang="ko">월말 매매기준율</span>'&gt;
+  &lt;set label='2025.02'
+       value='910.25' /&gt;
+  &lt;set label='<em>2025.03</em>'
+       value='<em>920.50</em>' /&gt;
+  &lt;styles /&gt;
+&lt;/chart&gt;</pre>
+        <div class="arr" aria-hidden="true"></div>
+        <div>
+          <div class="label">Series · JPY</div>
+          <div class="row"><span>unit</span><b>100</b></div>
+          <div class="row"><span>basis</span><b>month_end</b></div>
+          <div class="row"><span>2025-02</span><b>910.25</b></div>
+          <div class="row"><span>2025-03</span><b>920.5</b></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>The chart supplies the period and value. The validated request supplies the currency, name, quote unit and bounds. The SDK adds the public chart URL as <code>sourceUrl</code> in JSON.</figcaption>
+  </figure>
+  <p><code>parse_rows</code> trims leading whitespace and asks <code>roxmltree</code> for a document. The root must be <code>chart</code> with the caption for this basis. Its direct child elements may be <code>set</code> or <code>styles</code>. The parser skips styling. Rejecting an unfamiliar container protects against treating a redesigned chart as an empty series.</p>
+  <p>Each monthly <code>label</code> becomes a <code>YearMonth</code>. A rate must be a positive plain decimal. The parser counts at most 15 digits across both parts, treating a missing fraction as one zero. It stores an <code>f64</code>, so the trailing zero in <code>920.50</code> disappears. The SDK preserves a numeric quote and gives up the source’s presentation and exact decimal arithmetic.</p>
+  <p>Before appending an <code>Observation</code> to the vector, the parser checks the period against the original bounds and the previous row. A jump from January to March passes. A second March, February after March or an April row fails the entire request.</p>
+  <div class="question">
+    <strong>Predict the outcome</strong>
+    <p>USD has already succeeded. The JPY chart now contains a <code>&lt;dataset&gt;</code> element wrapping otherwise valid rows. Does the CSV have an empty yen column?</p>
+    <details><summary>Reveal the result</summary>
+      <p>The command returns <code>source_changed</code> and exits with status 1. A new container is an unrecognized chart shape. The fetch loop returns immediately, before building any file. With a correct caption and just <code>&lt;styles /&gt;</code>, the empty series would succeed with a warning.</p>
+    </details>
+  </div>
+  <h3>How does the daily path recover a century?</h3>
+  <p>The same parser takes a function that converts a label into an ordered period. A daily quote uses <code>Date</code> and a two-digit year. Consider a request from 1999-12-30 through 2000-01-04, a range that crosses New Year.</p>
+  <figure aria-labelledby="fig6">
+    <div class="sheet">
+      <div class="fig-number" id="fig6">06 &nbsp; / &nbsp; A daily fixture spanning two centuries</div>
+      <table class="rates" aria-label="Daily label conversion">
+        <thead><tr><th scope="col">XML label</th><th scope="col">Inside range</th><th scope="col">Rate</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">99.12.30</th><td>1999-12-30</td><td>1000.5</td></tr>
+          <tr><th scope="row">00.01.04</th><td>2000-01-04</td><td>1001.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>For <code>00.01.04</code>, 1900 is too early and 2100 too late. Exactly one valid century lands inside the request. The fixture contains no rows for the intervening dates.</figcaption>
+  </figure>
+  <p><code>DailyRequest::new</code> restricts the difference between end and start years to 99. The resolver tries nearby centuries. With no match inside the range, it can still pass the nearest valid candidate to the range check so the error identifies the offending date. Daily requests use both endpoints as given. The result holds <code>DailyObservation { date, rate }</code> entries, with no placeholder for a weekend or holiday.</p>
+  <details class="sources">
+    <summary>Source notes · HTTP, parsing and the two date types</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/transport.rs#L8-L42">Origin and HTTP settings</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/transport.rs#L44-L121">response checks</a> enforce size, media type and decoding. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/docs/source-contract.md#L8-L23">The historical probes</a> record the reason for using HTTP at this snapshot. No live service is required for this page.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/chart.rs#L14-L44">Document and caption checks</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/chart.rs#L46-L74">row validation</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/chart.rs#L76-L85">decimal parsing</a> serve both time scales. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/month.rs#L75-L98">Monthly formatting</a> handles the separator change. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L115-L155">Series and observations</a> give the stored types.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/client.rs#L51-L94">The two fetch functions</a> combine the request and rows. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/series.rs#L205-L254">Empty and malformed chart tests</a> distinguish a blank chart from a nested dataset and repeated or out-of-order periods.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/daily.rs#L5-L50">Daily request bounds</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/daily.rs#L65-L115">the daily query and result</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/date.rs#L73-L105">century selection</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/daily.rs#L139-L152">the cross-century fixture</a> trace the second example.</li>
+    </ul>
+  </details>
+</section>
+<section id="join">
+  <div class="chapter-no">05 &nbsp; / &nbsp; Turning columns into rows</div>
+  <h2>When does a missing rate leave a blank?</h2>
+  <p class="lead">If any currency has a quote for a month, the export has a row for it. A currency without a quote there gets a blank. If every currency is missing, the month disappears.</p>
+  <p>The CLI receives two independent vectors. Position zero means January for USD and February for JPY. Pairing the vectors by position would put rates from different months side by side. <code>Table::build</code> uses the period itself as the key.</p>
+  <ol>
+    <li><strong>Start with USD.</strong> January and March each create a row of two empty slots. The dollar rates go in slot 0. March now contains <code>[Some(1310.25), None]</code>.</li>
+    <li><strong>Visit JPY.</strong> February creates a new row and fills slot 1. March finds the existing key and fills its second slot. The dollar value survives.</li>
+    <li><strong>Read in key order.</strong> February arrives last but sorts between January and March. Column order still follows the original currency list.</li>
+  </ol>
+  <figure aria-labelledby="fig7">
+    <div class="sheet">
+      <div class="fig-number" id="fig7">07 &nbsp; / &nbsp; Rebuild the export</div>
+      <div class="js-only lab">
+        <h3>Which observations arrived?</h3>
+        <p class="mini">Clear February’s yen quote first. Then remove the remaining yen quote. Watch the row count and the warnings separately.</p>
+        <div class="matrix" role="group" aria-label="Select observations supplied by each chart">
+          <span></span><span>January</span><span>February</span><span>March</span>
+          <b>USD</b>
+          <label><input data-slot="0" type="checkbox" value="1300.5" aria-label="January USD 1300.5" checked>1300.5</label>
+          <label><input data-slot="1" type="checkbox" value="1305.75" aria-label="February USD 1305.75">1305.75</label>
+          <label><input data-slot="2" type="checkbox" value="1310.25" aria-label="March USD 1310.25" checked>1310.25</label>
+          <b>JPY <small>(100)</small></b>
+          <label><input data-slot="3" type="checkbox" value="905.75" aria-label="January 100 JPY 905.75">905.75</label>
+          <label><input data-slot="4" type="checkbox" value="910.25" aria-label="February 100 JPY 910.25" checked>910.25</label>
+          <label><input data-slot="5" type="checkbox" value="920.5" aria-label="March 100 JPY 920.5" checked>920.5</label>
+        </div>
+        <div class="controls"><button id="reset" type="button">Original example</button><button id="empty" type="button">Clear all</button><button id="all" type="button">Fill all</button></div>
+      </div>
+      <div class="tiles">
+        <div>
+          <span class="label">Table · sorted by month</span>
+          <table class="rates" aria-label="Resulting export, with empty cells for absent rates">
+            <thead><tr><th scope="col">month</th><th scope="col">USD</th><th scope="col">JPY (100)</th></tr></thead>
+            <tbody id="rates">
+              <tr><th scope="row">2025-01</th><td>1300.5</td><td aria-label="Absent"></td></tr>
+              <tr><th scope="row">2025-02</th><td aria-label="Absent"></td><td>910.25</td></tr>
+              <tr><th scope="row">2025-03</th><td>1310.25</td><td>920.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <span class="label">CSV · visible text</span>
+          <pre id="csv">month,USD,JPY (100)
+2025-01,1300.5,
+2025-02,,910.25
+2025-03,1310.25,920.5</pre>
+        </div>
+      </div>
+      <div role="status" aria-atomic="true">
+        <div class="tally"><strong id="count">4 observations · 3 rows</strong><span id="bytes">81 bytes · 0 warnings</span></div>
+        <div class="warnings" id="warnings"></div>
+      </div>
+    </div>
+    <figcaption>Hatching marks an absent cell. The CSV leaves its field empty. Byte counts include the three-byte UTF-8 marker and a two-byte CRLF after every line, including the last one.</figcaption>
+  </figure>
+  <p>A gap within a series is silent. A currency with <em>no</em> observations produces one warning. With both charts empty, the CSV still contains its header and JSON reports two warnings. There is no zero rate and no attempt to carry the last rate forward.</p>
+  <h3>What does the map cost?</h3>
+  <p>The working type is <code>BTreeMap&lt;Period, Vec&lt;Option&lt;f64&gt;&gt;&gt;</code>. <code>Period</code> distinguishes a month from a day. Each lookup takes logarithmic time in the number of distinct periods. A new row allocates one slot per currency. A wide table with few quotes still pays for the blanks. Keeping JSON as separate series lets callers skip that cost.</p>
+  <details class="sources">
+    <summary>Source notes · Map update, absence and byte counts</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/table.rs#L7-L27">Period and Table</a> describe the result. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/table.rs#L29-L51">The two column builders</a> adapt the series to the same <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/table.rs#L53-L83">ordered map and header formatter</a>.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/table.rs#L114-L133">The merge test</a> uses the same pattern of gaps with smaller fictional rates. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L467-L469">The warning text</a> is applied to completely empty series in <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L416-L422">the monthly branch</a>.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/output.rs#L182-L209">CSV rendering</a> appends every separator, including those for missing cells. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/cli.rs#L640-L658">The byte comparison</a> checks the header, CRLF, marker and metadata. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/cli.rs#L816-L844">The empty fixture</a> verifies the header survives.</li>
+    </ul>
+  </details>
+</section>
+<section id="commit">
+  <div class="chapter-no">06 &nbsp; / &nbsp; Outputs and recovery</div>
+  <h2>What reaches disk?</h2>
+  <p class="lead">The original example returns four observations in JSON, writes three data rows to <code>rates.csv</code> and reports the file’s size and checksum. Each number answers a different question about the same two charts.</p>
+  <figure aria-labelledby="fig8">
+    <div class="paper">
+      <div class="fig-number" id="fig8">08 &nbsp; / &nbsp; Follow March’s yen quote</div>
+      <div class="split-flow">
+        <div><b>JSON · every rate run that succeeds</b><code>result.series[1]</code> carries <code>unit = 100</code>. Its second observation has <code>month = 2025-03</code> and <code>rate = 920.5</code>.</div>
+        <div><b>CSV · rates.csv</b>The fourth line ends in <code>920.5</code>. The header supplies the unit. An 81-byte file contains the full example.</div>
+        <div><b>XLSX · if requested</b>Cell C4 holds the number <code>920.5</code>. A4 holds 1 March 2025, formatted as <code>yyyy-mm</code>. The cell represents the month.</div>
+      </div>
+    </div>
+    <figcaption>Pick one file format per invocation. Both preserve the source unit. The workbook also freezes the header and adds a source note after a blank row. A daily workbook keeps the actual day.</figcaption>
+  </figure>
+  <details class="sources">
+    <summary>Read the original JSON result and file checksum</summary>
+    <p>This illustration assumes default pacing, no update notice and a fictional working directory of <code>/example</code>. Whitespace and field order are for readability. The example stays fixed when you change the checkboxes.</p>
+    <pre>{
+  "ok": true,
+  "operation": "month-end",
+  "result": {
+    "basis": "month_end",
+    "from": "2025-01",
+    "to": "2025-03",
+    "series": [
+      {
+        "basis": "month_end",
+        "currency": "USD",
+        "from": "2025-01",
+        "name": "미국 달러",
+        "observations": [
+          {
+            "month": "2025-01",
+            "rate": 1300.5
+          },
+          {
+            "month": "2025-03",
+            "rate": 1310.25
+          }
+        ],
+        "sourceUrl": "http://www.smbs.biz/ExRate/MonLastStdExRate_xml.jsp?arr_value=USD_2025-01_2025-04",
+        "to": "2025-03",
+        "unit": 1
+      },
+      {
+        "basis": "month_end",
+        "currency": "JPY",
+        "from": "2025-01",
+        "name": "일본 엔",
+        "observations": [
+          {
+            "month": "2025-02",
+            "rate": 910.25
+          },
+          {
+            "month": "2025-03",
+            "rate": 920.5
+          }
+        ],
+        "sourceUrl": "http://www.smbs.biz/ExRate/MonLastStdExRate_xml.jsp?arr_value=JPY_2025-01_2025-04",
+        "to": "2025-03",
+        "unit": 100
+      }
+    ],
+    "artifact": {
+      "format": "csv",
+      "path": "/example/rates.csv",
+      "rows": 3,
+      "bytes": 81,
+      "sha256": "705adf382f2d4f8b901565857496a6c4b39f776424d657bb5200913030eee54f"
+    }
+  },
+  "metadata": {
+    "contractVersion": "1",
+    "requestIntervalMs": 1000,
+    "requestIntervalSource": "default"
+  },
+  "warnings": []
+}</pre>
+  </details>
+  <p>The CLI builds the complete file in memory. For Excel, <code>rust_xlsxwriter</code> writes dates and numeric values, skipping absent cells. For either format, <code>OutputTarget</code> creates a temporary file in the destination directory, writes and syncs the bytes, then moves it into place. This needs extra space during publication but keeps partially written data out of the requested path.</p>
+  <div class="question">
+    <strong>Predict a race</strong>
+    <p>Another script creates <code>rates.csv</code> while the two requests are in flight. We did not ask to overwrite. Which file survives?</p>
+    <details><summary>Reveal the result</summary><p>The other script’s file stays intact. <code>persist_noclobber</code> refuses the move and the CLI reports <code>output_failed</code>, exit 1. Had the file already existed during validation, the run would have failed earlier with <code>invalid_request</code>, exit 2, before sending a request.</p></details>
+  </div>
+  <h3>How should a calling script react?</h3>
+  <p>For rate commands, inspect <code>ok</code>, <code>metadata.contractVersion</code> (the string <code>"1"</code>) and the error code. The error’s <code>retryable</code> flag describes what the caller can do. The fetch loop stops on its first failure.</p>
+  <table class="linear" aria-label="Failure cases for the SMBS rate command">
+    <thead><tr><th scope="col">Event</th><th scope="col">Code or outcome</th><th scope="col">Effect</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Unsupported currency</th><td data-label="Code"><code>invalid_request</code></td><td data-label="Exit">2 · Correct the input.</td></tr>
+      <tr><th scope="row">HTTP 503 with a 120-second Retry-After</th><td data-label="Code"><code>rate_limited</code></td><td data-label="Exit">1 · Retryable. The hint includes the wait.</td></tr>
+      <tr><th scope="row">HTTP 503 without that header</th><td data-label="Code"><code>source_unavailable</code></td><td data-label="Exit">1 · Retryable.</td></tr>
+      <tr><th scope="row">Wrong chart caption</th><td data-label="Code"><code>source_changed</code></td><td data-label="Exit">1 · Inspect the source format.</td></tr>
+      <tr><th scope="row">Malformed XML</th><td data-label="Code"><code>source_parse_failure</code></td><td data-label="Exit">1 · Parsing failed.</td></tr>
+      <tr><th scope="row">Valid, empty JPY chart</th><td data-label="Result">Success with a warning</td><td data-label="Exit">0 · Preserve empty cells.</td></tr>
+    </tbody>
+  </table>
+  <p>The file is already published when the CLI tries to write its JSON response. A broken output pipe can therefore give a nonzero exit with a complete file on disk. A caller planning a retry should check whether the destination now exists.</p>
+  <h3>Why might a rate command contact GitHub?</h3>
+  <p>After successful retrieval and any export, the CLI can check for a newer release. It caches release evidence in <code>release-check-v1.json</code>, reuses fresh evidence for 24 hours and waits up to 1.5 seconds for the background check. Notices go in <code>advisories</code> and leave the rates and status alone. <code>SMBS_NO_UPDATE_CHECK=1</code> disables these incidental checks.</p>
+  <p><code>smbs version --check</code> explicitly refreshes release information. Installation is a separate path. <code>smbs upgrade</code> checks that a receipt describes the running installation, acquires an upgrade lock for changes, verifies the downloaded archive against the manifest and runs the candidate’s <code>--version</code>. Only then does it swap the executable and receipt. If replacing the receipt fails, it tries to put the old executable back.</p>
+  <p>On the next rate run, the export, interval record and any release cache can still be there. The two in-memory vectors are gone. To find out whether the publisher has since filled February’s dollar gap, the client must fetch the charts again.</p>
+  <details class="sources">
+    <summary>Source notes · Files, process status and upgrades</summary>
+    <ul class="refs">
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L186-L206">JSON envelopes</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L273-L312">the versioned metadata and results</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L509-L534">publication order</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/main.rs#L638-L674">exit status</a> tie file creation to stdout. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/output.rs#L35-L44">Artifact</a> lists the reported facts.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/output.rs#L46-L113">Target validation</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/output.rs#L115-L172">rendering and publication</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/output.rs#L211-L249">workbook construction</a> implement the file path. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/cli.rs#L660-L707">CLI tests</a> compare overwrite behavior, workbook cells, serial dates and frozen panes.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/transport.rs#L125-L157">Status classification</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs/src/error.rs#L53-L70">retry flags</a> distinguish the two 503 responses. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/cli.rs#L317-L390">Loopback failure fixtures</a> include a 120-second hint, a redirect and oversized XML.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/release_check.rs#L25-L35">Budgets and cache</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/release_check.rs#L136-L205">explicit and incidental checks</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/release_check.rs#L344-L353">opt-out rules</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/release.rs#L165-L203">manifest retrieval</a> explain the second network path. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/update_notices.rs#L123-L150">The cache fixture</a> checks an unchanged quote and a reused notice.</li>
+      <li><a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/upgrade.rs#L96-L175">Upgrade ordering</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/upgrade.rs#L237-L245">receipt checks</a>, <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/upgrade.rs#L305-L418">the file swap</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/src/upgrade.rs#L545-L581">the version probe</a> protect a managed installation. <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/upgrade.rs#L399-L422">Rollback</a> and <a href="https://github.com/cpaikr/smbs/blob/e8d2842d4c238848a974ab3d9c6e9d954032204d/crates/smbs-cli/tests/upgrade.rs#L442-L476">interrupted recovery</a> use injected failures.</li>
+    </ul>
+  </details>
+</section>
+</article>
+</main>
+<footer class="reading-foot"><span>SMBS · Rust SDK and CLI · 23 December 2026</span><a href="#top">Back to top ↑</a></footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December','January 2026'];
+  const pad = n => String(n).padStart(2,'0');
+  function updateRange() {
+    const last = get('basis').value === 'last';
+    const to = Number(get('through').value);
+    const wire = to + Number(last);
+    Array.from(get('months').children).forEach((item, idx) => {
+      item.classList.toggle('inrange', idx < to);
+      item.classList.toggle('boundary', idx + 1 === wire);
+    });
+    get('typed').textContent = (last ? 'Month-end' : 'Monthly average') + ' · 2025-01 through 2025-' + pad(to);
+    get('endpoint').textContent = '/ExRate/' + (last ? 'MonLast' : 'MonAvg') + 'StdExRate_xml.jsp';
+    get('wire').textContent = wire === 13 ? '2026-01' : '2025-' + pad(wire);
+    get('reason').textContent = (last ? 'This endpoint excludes ' : 'This endpoint includes ') + monthNames[wire-1] + '. ' + monthNames[to-1] + ' remains the last acceptable row.';
+  }
+  ['through','basis'].forEach(id => get(id).addEventListener('change',updateRange));
+  const slots = Array.from(document.querySelectorAll('[data-slot]'));
+  const plural = (n,unit) => n+' '+unit+(n===1?'':'s');
+  function rebuild() {
+    const periods = new Map(), counts=[0,0];
+    for (const input of slots) {
+      if (!input.checked) continue;
+      const id=Number(input.dataset.slot), column=Math.floor(id/3), period='2025-0'+(id%3+1);
+      if (!periods.has(period)) periods.set(period, ['', '']);
+      periods.get(period)[column] = input.value;
+      counts[column]++;
+    }
+    const lines=['month,USD,JPY (100)'];
+    const table=get('rates');
+    table.replaceChildren();
+    for (const period of Array.from(periods.keys()).sort()) {
+      const row=table.insertRow(), key=document.createElement('th');
+      key.scope='row';
+      key.textContent=period;
+      row.appendChild(key);
+      const values=periods.get(period);
+      for (const value of values) {
+        const cell=row.insertCell();
+        if (value) cell.textContent=value;
+        else cell.setAttribute('aria-label','Absent');
+      }
+      lines.push([period,...values].join(','));
+    }
+    const warnings=['USD','JPY'].filter((_,i) => counts[i]===0);
+    get('csv').textContent=lines.join('\n');
+    get('count').textContent=plural(counts[0]+counts[1],'observation')+' · '+plural(periods.size,'row');
+    const bytes=3+lines.join('\r\n').length+2;
+    get('bytes').textContent=bytes+' bytes · '+plural(warnings.length,'warning');
+    get('warnings').textContent=warnings.map(code=>'smbs.biz returned no '+code+' rows between 2025-01 and 2025-03.').join(' ');
+  }
+  slots.forEach(input=>input.addEventListener('change',rebuild));
+  for (const id of ['empty','all','reset']) {
+    get(id).addEventListener('click',()=>{
+      slots.forEach(input=>{input.checked = id==='reset' ? input.defaultChecked : id==='all';});
+      rebuild();
+    });
+  }
+  rebuild();
+  updateRange();
+  document.documentElement.classList.add('enhanced');
+  const chapters = Array.from(document.querySelectorAll('article section'));
+  const nav = Array.from(document.querySelectorAll('.rail ol a'));
+  let current = -1;
+  function showChapter() {
+    let i=0;
+    chapters.forEach((chapter, idx) => { if(chapter.getBoundingClientRect().top<=window.innerHeight*.28) i=idx; });
+    if (i===current) return;
+    if (current>=0) nav[current].removeAttribute('aria-current');
+    current=i;
+    nav[i].setAttribute('aria-current','location');
+  }
+  window.addEventListener('scroll',showChapter,{passive:true});
+  window.addEventListener('resize',showChapter);
+  showChapter();
+})();
+</script>
+</body>
+</html>
